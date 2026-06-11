@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(npm install:*)",
+      "Bash(node -e \"const {Parser}=require\\(''node-sql-parser''\\); const p=new Parser\\(\\); const ast=p.astify\\(''CREATE TABLE users \\(id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR\\(255\\) NOT NULL, active BOOLEAN\\); CREATE TABLE posts \\(id INT PRIMARY KEY, user_id INT, FOREIGN KEY \\(user_id\\) REFERENCES users\\(id\\)\\);'', {database:''MySQL''}\\); console.log\\(JSON.stringify\\(ast,null,2\\)\\);\")",
+      "Bash(node _test_gen.mjs)",
+      "Bash(node -e \"const {Parser}=require\\(''node-sql-parser''\\); const p=new Parser\\(\\); const ast=p.astify\\(''ALTER TABLE \\\\`posts\\\\` ADD CONSTRAINT \\\\`fk1\\\\` FOREIGN KEY \\(\\\\`user_id\\\\`\\) REFERENCES \\\\`users\\\\` \\(\\\\`id\\\\`\\);'', {database:''MySQL''}\\); console.log\\(JSON.stringify\\(ast,null,2\\)\\);\")",
+      "Bash(node _probe.mjs)",
+      "Bash(cd:*)",
+      "Bash(npm run:*)"
+    ]
+  }
+}
