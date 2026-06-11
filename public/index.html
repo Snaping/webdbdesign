@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DB 关系图设计器</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/sidebar.css">
+  <link rel="stylesheet" href="/css/canvas.css">
+  <link rel="stylesheet" href="/css/modal.css">
+  <link rel="stylesheet" href="/css/toast.css">
+</head>
+<body>
+  <!-- ═══════ Sidebar ═══════ -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h1>🗄️ DB 设计器</h1>
+      <p class="sidebar-subtitle">拖拽创建数据表，绘制外键关系</p>
+    </div>
+    <div id="table-list" class="sidebar-body"></div>
+    <div class="sidebar-footer">
+      <button class="btn btn-primary btn-block" data-action="add-table">+ 添加数据表</button>
+    </div>
+  </aside>
+
+  <!-- ═══════ Main ═══════ -->
+  <main id="main">
+    <!-- Toolbar -->
+    <div id="toolbar">
+      <button class="btn btn-secondary btn-sm" data-action="add-table">📋 添加表</button>
+      <button class="btn btn-secondary btn-sm" data-action="show-m2m">🔗 多对多</button>
+      <span class="toolbar-separator"></span>
+      <button class="btn btn-secondary btn-sm" data-action="auto-layout">📐 自动布局</button>
+      <span class="toolbar-separator"></span>
+      <button class="btn btn-secondary btn-sm" data-action="show-sql">⚡ 生成 SQL</button>
+      <button class="btn btn-secondary btn-sm" data-action="show-import">📂 导入 SQL</button>
+      <span class="toolbar-separator"></span>
+      <button class="btn btn-secondary btn-sm" data-action="show-collab">👥 协同</button>
+      <span class="toolbar-spacer"></span>
+      <div id="status-bar">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">就绪</span>
+        <span id="peer-count" class="hidden"> · <span id="peer-num">0</span> 位协作者</span>
+      </div>
+    </div>
+
+    <!-- Canvas -->
+    <div id="canvas-container">
+      <div id="canvas">
+        <svg id="connections-svg">
+          <defs>
+            <marker id="arrowhead" markerWidth="10" markerHeight="7"
+                    refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" class="arrow-fill"/>
+            </marker>
+          </defs>
+        </svg>
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">🗄️</div>
+          <h3>开始设计你的数据库</h3>
+          <p>点击左侧「添加数据表」或工具栏按钮开始</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ═══════ Modals ═══════ -->
+
+  <!-- Edit Table Modal -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="edit-modal-title">编辑数据表</h2>
+        <button class="modal-close" data-action="close-modal" data-modal="edit-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>表名</label>
+          <input type="text" id="edit-table-name" placeholder="输入表名...">
+        </div>
+        <div class="form-group">
+          <label>字段</label>
+          <div class="field-editor">
+            <div class="field-editor-header">
+              <span></span><span>字段名</span><span>类型</span>
+              <span class="text-center">可空</span>
+              <span class="text-center">主键</span>
+              <span></span>
+            </div>
+            <div id="edit-fields-list"></div>
+            <div class="field-editor-footer">
+              <button class="btn btn-secondary btn-sm btn-block" data-action="add-editor-field">+ 添加字段</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-action="close-modal" data-modal="edit-modal">取消</button>
+        <button class="btn btn-primary" data-action="save-table-edit">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SQL Output Modal -->
+  <div class="modal-overlay" id="sql-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>生成 SQL</h2>
+        <button class="modal-close" data-action="close-modal" data-modal="sql-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="tab-group" id="sql-dialect-tabs">
+          <button class="tab-btn active" data-dialect="mysql">MySQL</button>
+          <button class="tab-btn" data-dialect="postgresql">PostgreSQL</button>
+        </div>
+        <div class="form-group">
+          <textarea id="sql-output" readonly></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-action="copy-sql">📋 复制</button>
+        <button class="btn btn-secondary" data-action="download-sql">💾 下载</button>
+        <button class="btn btn-primary" data-action="close-modal" data-modal="sql-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import SQL Modal -->
+  <div class="modal-overlay" id="import-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>导入 SQL</h2>
+        <button class="modal-close" data-action="close-modal" data-modal="import-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>粘贴 SQL 建表语句，或上传 .sql 文件</label>
+          <textarea id="sql-input" placeholder="CREATE TABLE users (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(255) UNIQUE
+);"></textarea>
+        </div>
+        <div class="form-group">
+          <input type="file" id="sql-file-input" accept=".sql">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-action="close-modal" data-modal="import-modal">取消</button>
+        <button class="btn btn-primary" data-action="import-sql">导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M2M Modal -->
+  <div class="modal-overlay" id="m2m-modal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>创建多对多关系</h2>
+        <button class="modal-close" data-action="close-modal" data-modal="m2m-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>表 A</label>
+            <select id="m2m-table-a"></select>
+          </div>
+          <div class="form-group">
+            <label>表 B</label>
+            <select id="m2m-table-b"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>中间表名称</label>
+          <input type="text" id="m2m-junction-name" placeholder="自动生成...">
+          <small class="form-hint">留空将自动命名为 表A_表B</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-action="close-modal" data-modal="m2m-modal">取消</button>
+        <button class="btn btn-primary" data-action="create-m2m">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collaboration Modal -->
+  <div class="modal-overlay" id="collab-modal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>👥 协同编辑</h2>
+        <button class="modal-close" data-action="close-modal" data-modal="collab-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="collab-section">
+          <h3>连接状态</h3>
+          <div id="collab-peer-list">
+            <p class="text-muted">暂无连接的协作者</p>
+          </div>
+        </div>
+        <div class="collab-section">
+          <h3>创建房间（主持人）</h3>
+          <p class="text-muted">创建协作房间，将房间 ID 分享给协作者</p>
+          <div class="collab-actions">
+            <button class="btn btn-primary btn-sm" data-action="create-room">创建房间</button>
+            <button class="btn btn-secondary btn-sm hidden" data-action="copy-room-id" id="btn-copy-room">复制房间 ID</button>
+          </div>
+          <div id="room-id-display" class="hidden">
+            <input type="text" id="room-id-input" readonly>
+          </div>
+        </div>
+        <div class="collab-section">
+          <h3>加入房间</h3>
+          <p class="text-muted">输入主持人分享的房间 ID</p>
+          <div class="collab-join">
+            <input type="text" id="join-room-input" placeholder="输入房间 ID...">
+            <button class="btn btn-primary btn-sm" data-action="join-room">加入</button>
+          </div>
+        </div>
+        <div class="collab-section">
+          <button class="btn btn-danger btn-sm" data-action="leave-room">断开连接</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-action="close-modal" data-modal="collab-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ Context Menu ═══════ -->
+  <div class="context-menu" id="context-menu">
+    <button class="context-menu-item" data-action="ctx-edit">✏️ 编辑表</button>
+    <button class="context-menu-item" data-action="ctx-duplicate">📋 复制表</button>
+    <div class="context-menu-separator"></div>
+    <button class="context-menu-item danger" data-action="ctx-delete">🗑️ 删除表</button>
+  </div>
+
+  <!-- ═══════ Toast ═══════ -->
+  <div id="toast-container"></div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

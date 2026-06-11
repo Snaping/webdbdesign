@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(open /Users/jiangren/Developer/db-designer/index.html)",
+      "Bash(python3:*)",
+      "Bash(python -c \"import os; print\\(''python ok''\\)\")",
+      "Bash(node -e \"console.log\\(''node ok''\\)\")",
+      "Bash(node:*)",
+      "Bash(/tmp/plan-s10.js:*)",
+      "Bash(/tmp/plan-s12.js:*)",
+      "Bash(/tmp/plan-s14.js:*)",
+      "Bash(npm install:*)",
+      "Bash(kill %1)",
+      "Bash(find . -not -path ./node_modules/* -not -path ./.git/* -not -name *.lock)"
+    ]
+  }
+}

@@ -1,0 +1,188 @@
+/* ═══════ Canvas & Table Cards ═══════ */
+#main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#toolbar {
+  height: var(--toolbar-height);
+  background: var(--bg-white);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.toolbar-separator {
+  width: 1px;
+  height: 24px;
+  background: var(--border-light);
+  margin: 0 4px;
+}
+.toolbar-spacer { flex: 1; }
+
+#status-bar {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  display: inline-block;
+}
+.status-dot.warning { background: var(--warning); }
+.status-dot.danger { background: var(--danger); }
+
+/* ── Canvas ─── */
+#canvas-container {
+  flex: 1;
+  overflow: auto;
+  background: var(--bg-canvas);
+  position: relative;
+}
+#canvas {
+  position: relative;
+  width: 4000px;
+  height: 3000px;
+  background-image: radial-gradient(circle, var(--bg-canvas-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+#connections-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.arrow-fill { fill: var(--accent); }
+
+.connection-path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  transition: stroke var(--transition);
+}
+.connection-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.connection-path-temp {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  opacity: 0.7;
+}
+.connection-label {
+  font-size: 11px;
+  fill: var(--text-muted);
+  font-family: inherit;
+  pointer-events: none;
+}
+
+.empty-state {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: var(--text-muted);
+  z-index: 0;
+  pointer-events: none;
+}
+.empty-icon { font-size: 64px; margin-bottom: 16px; }
+.empty-state h3 { font-size: 20px; font-weight: 600; margin-bottom: 8px; color: var(--text-dark); }
+.empty-state p { font-size: 14px; }
+
+/* ── Table Card ─── */
+.table-card {
+  position: absolute;
+  background: var(--bg-white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 200px;
+  max-width: 280px;
+  z-index: 2;
+  user-select: none;
+  transition: box-shadow var(--transition);
+  border: 2px solid transparent;
+}
+.table-card:hover { box-shadow: var(--shadow-lg); }
+.table-card.selected { border-color: var(--accent); }
+.table-card.dragging { opacity: 0.85; z-index: 100; box-shadow: var(--shadow-lg); }
+
+.tc-header {
+  padding: 10px 14px;
+  background: var(--bg-primary);
+  color: white;
+  border-radius: 6px 6px 0 0;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.tc-header:active { cursor: grabbing; }
+.tc-header .tc-icon { font-size: 14px; }
+.tc-header .tc-name { flex: 1; }
+.tc-header .tc-junction {
+  font-size: 10px;
+  background: var(--accent);
+  color: white;
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.tc-body { padding: 4px 0; }
+
+.tc-field {
+  display: flex;
+  align-items: center;
+  padding: 5px 14px;
+  font-size: 13px;
+  gap: 6px;
+  position: relative;
+  transition: background var(--transition);
+}
+.tc-field:hover { background: #f8fafc; }
+.tc-field.highlight { background: var(--accent-light); }
+
+.tc-field .f-pk { font-size: 11px; color: var(--gold); width: 16px; text-align: center; flex-shrink: 0; }
+.tc-field .f-fk { font-size: 10px; color: var(--accent); width: 16px; text-align: center; flex-shrink: 0; }
+.tc-field .f-info { flex: 1; min-width: 0; }
+.tc-field .f-name { font-weight: 500; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tc-field .f-meta { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+
+.field-handle {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid white;
+  cursor: crosshair;
+  opacity: 0;
+  transition: opacity var(--transition);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px var(--accent);
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.tc-field:hover .field-handle { opacity: 1; }
+.handle-left { left: -6px; }
+.handle-right { right: -6px; }
